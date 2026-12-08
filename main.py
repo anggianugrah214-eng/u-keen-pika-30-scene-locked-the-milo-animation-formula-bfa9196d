@@ -22,6 +22,8 @@
 # Final (989 chars) adds shot length (4 shots x 4s) and the RULE: every
 # prompt starts LOCK and ends LOOK; scarf/eyes drift means reshoot, never
 # patch in edit. 11 chars of gate headroom kept on purpose.
+# Revision 2: the program now self-checks the gate before writing, so a
+# bad edit fails loudly here instead of shipping an invalid entry.
 
 import os
 from pathlib import Path
@@ -44,5 +46,12 @@ LINE = (
 )
 
 out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+
+# Self-check the gate (RULES.txt) before writing: /output/entry.txt must be
+# UTF-8 text of 1 to 1000 characters, not only white space.
+assert 1 <= len(LINE) <= 1000, f"entry is {len(LINE)} chars, gate is 1-1000"
+assert LINE.strip(), "entry must not be only white space"
+LINE.encode("utf-8")
+
 out_dir.mkdir(parents=True, exist_ok=True)
 (out_dir / "entry.txt").write_text(LINE, encoding="utf-8")
